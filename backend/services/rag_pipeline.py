@@ -122,6 +122,33 @@ def process_and_store_topic(
     }
 
 
+_OUT_OF_SCOPE_PHRASES = (
+    "does not contain sufficient information",
+    "does not contain information",
+    "insufficient information",
+    "no information about",
+    "cannot be found in the provided",
+    "not mentioned in the",
+    "not covered in the",
+    "does not provide information",
+    "outside the scope",
+)
+
+
+def _is_out_of_scope_answer(answer: str) -> bool:
+    """Return True when the generated answer indicates insufficient/missing chapter context."""
+    lower = (answer or "").lower()
+    return any(phrase in lower for phrase in _OUT_OF_SCOPE_PHRASES)
+
+
+def _is_context_relevant(sources: list[dict[str, Any]]) -> bool:
+    """Return True when at least one retrieved chunk meets the minimum chapter similarity."""
+    if not sources:
+        return False
+    max_sim = max(float(s.get("similarity", 0.0)) for s in sources)
+    return max_sim >= settings.MIN_CHUNK_SIMILARITY
+
+
 def answer_question(topic_id: str, question: str) -> dict[str, Any]:
     """Validate topicId in Qdrant and trigger n8n Question Answering workflow."""
     clean_question = question.strip()
@@ -138,9 +165,18 @@ def answer_question(topic_id: str, question: str) -> dict[str, Any]:
         "question": clean_question,
         "top_k": settings.TOP_K,
         "image_threshold": settings.IMAGE_SIMILARITY_THRESHOLD,
+        "min_chunk_similarity": settings.MIN_CHUNK_SIMILARITY,
         "gemini_model": settings.GEMINI_MODEL,
         "gemini_embedding_model": settings.GEMINI_EMBEDDING_MODEL,
         "qdrant_url": settings.N8N_QDRANT_URL,
     }
 
-    return _post_n8n_webhook(settings.N8N_CHAT_WEBHOOK_URL, payload)
+    result = _post_n8n_webhook(settings.N8N_CHAT_WEBHOOK_URL, payload)
+
+    # Suppress any diagram if the answer is out-of-scope or retrieved chunks are weakly related
+    if _is_out_of_scope_answer(result.get("answer", "")) or not _is_context_relevant(
+        result.get("sources", [])
+    ):
+        result["image"] = None
+
+    return result

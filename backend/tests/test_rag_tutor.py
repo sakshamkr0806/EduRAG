@@ -262,3 +262,62 @@ def test_fastapi_endpoints_with_n8n_orchestration(sample_pdf_bytes):
         assert chat_data["success"] is True
         assert chat_data["sources"][0]["page"] == 1
         assert chat_data["image"]["filename"] == "bell_vibration.svg"
+
+
+def test_out_of_scope_and_low_relevance_suppresses_image():
+    """Verify unrelated questions never return a diagram even if image score is high."""
+    # Case 1: Refusal phrasing in answer -> image forced to None
+    with (
+        patch("services.rag_pipeline.topic_exists", return_value=True),
+        patch(
+            "services.rag_pipeline._post_n8n_webhook",
+            return_value={
+                "success": True,
+                "answer": "The uploaded chapter does not contain information about photosynthesis in plants.",
+                "sources": [{"page": 4, "chunk_id": "chunk_010", "similarity": 0.64}],
+                "image": {
+                    "id": "img_006",
+                    "title": "Reflection of Sound and Echo",
+                    "filename": "echo_reflection.svg",
+                    "description": "Echo diagram",
+                    "url": "/static/images/default/echo_reflection.svg",
+                    "similarity": 0.74,
+                },
+                "llm_mode": "gemini_n8n",
+            },
+        ),
+    ):
+        res = client.post(
+            "/chat",
+            json={"topicId": "sound_chapter_test", "question": "Explain photosynthesis in plants."},
+        )
+        assert res.status_code == 200
+        assert res.json()["image"] is None
+
+    # Case 2: Low chunk similarity (< 0.60) -> image forced to None
+    with (
+        patch("services.rag_pipeline.topic_exists", return_value=True),
+        patch(
+            "services.rag_pipeline._post_n8n_webhook",
+            return_value={
+                "success": True,
+                "answer": "Here is some general text.",
+                "sources": [{"page": 1, "chunk_id": "chunk_001", "similarity": 0.5319}],
+                "image": {
+                    "id": "img_006",
+                    "title": "Reflection of Sound and Echo",
+                    "filename": "echo_reflection.svg",
+                    "description": "Echo diagram",
+                    "url": "/static/images/default/echo_reflection.svg",
+                    "similarity": 0.74,
+                },
+                "llm_mode": "gemini_n8n",
+            },
+        ),
+    ):
+        res = client.post(
+            "/chat",
+            json={"topicId": "sound_chapter_test", "question": "Explain photosynthesis in plants."},
+        )
+        assert res.status_code == 200
+        assert res.json()["image"] is None

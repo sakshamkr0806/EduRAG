@@ -42,6 +42,7 @@ class Settings:
     CHUNK_OVERLAP: int = int(os.getenv("CHUNK_OVERLAP", "100"))
     TOP_K: int = int(os.getenv("TOP_K", "4"))
     IMAGE_SIMILARITY_THRESHOLD: float = float(os.getenv("IMAGE_SIMILARITY_THRESHOLD", "0.45"))
+    MIN_CHUNK_SIMILARITY: float = float(os.getenv("MIN_CHUNK_SIMILARITY", "0.60"))
 
     BASE_DIR: Path = Path(__file__).resolve().parent
     DATA_DIR: Path = BASE_DIR / "data"
