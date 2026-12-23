@@ -1,0 +1,154 @@
+{
+  "name": "EduRAG - PDF Ingestion Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "edurag-ingest",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "ingest-webhook",
+      "name": "Webhook - Receive Chunks & Images",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [180, 300],
+      "webhookId": "edurag-ingest"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || $input.first().json;\nconst chunks = body.chunks || [];\nconst images = body.images || [];\nconst embedModel = body.gemini_embedding_model || 'gemini-embedding-001';\n\nconst requests = [];\nfor (const c of chunks) {\n  requests.push({\n    model: `models/${embedModel}`,\n    content: { parts: [{ text: c.text }] }\n  });\n}\nfor (const img of images) {\n  requests.push({\n    model: `models/${embedModel}`,\n    content: { parts: [{ text: img.text_for_embedding }] }\n  });\n}\n\nreturn [{\n  json: {\n    embedModel,\n    qdrantUrl: (body.qdrant_url || 'http://host.docker.internal:6333').replace(/\\/+$/, ''),\n    requests\n  }\n}];"
+      },
+      "id": "ingest-prep",
+      "name": "Code - Prepare Batch Embeddings",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [400, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://generativelanguage.googleapis.com/v1beta/models/{{ $json.embedModel }}:batchEmbedContents",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ requests: $json.requests }) }}",
+        "options": {}
+      },
+      "id": "ingest-gemini-embed",
+      "name": "HTTP Request - Gemini Batch Embed",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [640, 300],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Gemini API Key (x-goog-api-key)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const webhookData = $('Webhook - Receive Chunks & Images').first().json;\nconst body = webhookData.body || webhookData;\nconst prep = $('Code - Prepare Batch Embeddings').first().json;\nconst embeddings = ($input.first().json.embeddings || []).map((e) => e.values);\n\nconst chunks = body.chunks || [];\nconst images = body.images || [];\nconst topicId = body.topicId;\nconst filename = body.filename;\n\nconst chunkPoints = chunks.map((c, idx) => ({\n  id: c.point_id,\n  vector: embeddings[idx],\n  payload: {\n    chunk_id: c.chunk_id,\n    topic_id: topicId,\n    filename,\n    page_number: c.page_number,\n    text: c.text\n  }\n}));\n\nconst offset = chunks.length;\nconst imagePoints = images.map((img, idx) => ({\n  id: img.point_id,\n  vector: embeddings[offset + idx],\n  payload: {\n    id: img.id,\n    topic_id: topicId,\n    filename: img.filename,\n    title: img.title,\n    keywords: img.keywords,\n    description: img.description,\n    url: img.url\n  }\n}));\n\nreturn [{\n  json: {\n    qdrantUrl: prep.qdrantUrl,\n    topicId,\n    filename,\n    total_chunks: body.total_chunks,\n    total_pages: body.total_pages,\n    images_indexed: imagePoints.length,\n    chunkPoints,\n    imagePoints\n  }\n}];"
+      },
+      "id": "ingest-build-points",
+      "name": "Code - Build Qdrant Points",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [880, 300]
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "={{ $json.qdrantUrl }}/collections/edurag_chunks/points?wait=true",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ points: $json.chunkPoints }) }}",
+        "options": {}
+      },
+      "id": "ingest-qdrant-chunks",
+      "name": "HTTP Request - Qdrant Upsert Chunks",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1120, 300]
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "={{ $('Code - Build Qdrant Points').first().json.qdrantUrl }}/collections/edurag_images/points?wait=true",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ points: $('Code - Build Qdrant Points').first().json.imagePoints }) }}",
+        "options": {}
+      },
+      "id": "ingest-qdrant-images",
+      "name": "HTTP Request - Qdrant Upsert Images",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1360, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const info = $('Code - Build Qdrant Points').first().json;\nreturn [{\n  json: {\n    success: true,\n    topicId: info.topicId,\n    filename: info.filename,\n    total_chunks: info.total_chunks,\n    total_pages: info.total_pages,\n    images_indexed: info.images_indexed\n  }\n}];"
+      },
+      "id": "ingest-format-reply",
+      "name": "Code - Format Ingestion Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1600, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {}
+      },
+      "id": "ingest-respond",
+      "name": "Respond to FastAPI",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1820, 300]
+    }
+  ],
+  "connections": {
+    "Webhook - Receive Chunks & Images": {
+      "main": [
+        [{ "node": "Code - Prepare Batch Embeddings", "type": "main", "index": 0 }]
+      ]
+    },
+    "Code - Prepare Batch Embeddings": {
+      "main": [
+        [{ "node": "HTTP Request - Gemini Batch Embed", "type": "main", "index": 0 }]
+      ]
+    },
+    "HTTP Request - Gemini Batch Embed": {
+      "main": [
+        [{ "node": "Code - Build Qdrant Points", "type": "main", "index": 0 }]
+      ]
+    },
+    "Code - Build Qdrant Points": {
+      "main": [
+        [{ "node": "HTTP Request - Qdrant Upsert Chunks", "type": "main", "index": 0 }]
+      ]
+    },
+    "HTTP Request - Qdrant Upsert Chunks": {
+      "main": [
+        [{ "node": "HTTP Request - Qdrant Upsert Images", "type": "main", "index": 0 }]
+      ]
+    },
+    "HTTP Request - Qdrant Upsert Images": {
+      "main": [
+        [{ "node": "Code - Format Ingestion Response", "type": "main", "index": 0 }]
+      ]
+    },
+    "Code - Format Ingestion Response": {
+      "main": [
+        [{ "node": "Respond to FastAPI", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

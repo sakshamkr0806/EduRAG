@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" width="640" height="320">
+  <rect width="640" height="320" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="320" y="34" text-anchor="middle" font-family="system-ui, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Frequency and Pitch Comparison</text>
+  <!-- Low frequency wave -->
+  <text x="60" y="78" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#0f766e">Low Frequency = Low Pitch</text>
+  <line x1="60" y1="125" x2="580" y2="125" stroke="#cbd5e1" stroke-width="1.5"/>
+  <path d="M60 125 Q125 75 190 125 T320 125 T450 125 T580 125" fill="none" stroke="#0d9488" stroke-width="3.5"/>
+  <!-- High frequency wave -->
+  <text x="60" y="205" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#7c3aed">High Frequency = High Pitch</text>
+  <line x1="60" y1="252" x2="580" y2="252" stroke="#cbd5e1" stroke-width="1.5"/>
+  <path d="M60 252 Q81 205 103 252 T146 252 T190 252 T233 252 T276 252 T320 252 T363 252 T406 252 T450 252 T493 252 T536 252 T580 252" fill="none" stroke="#7c3aed" stroke-width="3"/>
+  <text x="320" y="298" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12.5" fill="#334155">More vibrations per second (Hz) produce a higher pitch</text>
+</svg>

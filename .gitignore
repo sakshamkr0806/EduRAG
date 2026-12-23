@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# Environment
+.env
+.env.local
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Runtime generated topic/upload data (keep sample default images)
+backend/data/topics/*.json
+backend/data/images/*/
+!backend/data/images/default/
+
+# OS
+.DS_Store

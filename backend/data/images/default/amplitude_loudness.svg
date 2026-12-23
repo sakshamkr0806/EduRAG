@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" width="640" height="320">
+  <rect width="640" height="320" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="320" y="34" text-anchor="middle" font-family="system-ui, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Amplitude and Loudness of Sound</text>
+  <!-- Soft sound (small amplitude) -->
+  <text x="60" y="82" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#0284c7">Small Amplitude = Soft Sound</text>
+  <line x1="60" y1="122" x2="580" y2="122" stroke="#cbd5e1" stroke-width="1.5"/>
+  <path d="M60 122 Q103 102 146 122 T233 122 T320 122 T406 122 T493 122 T580 122" fill="none" stroke="#0284c7" stroke-width="3"/>
+  <!-- Loud sound (large amplitude) -->
+  <text x="60" y="182" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#dc2626">Large Amplitude = Loud Sound</text>
+  <line x1="60" y1="242" x2="580" y2="242" stroke="#cbd5e1" stroke-width="1.5"/>
+  <path d="M60 242 Q103 166 146 242 T233 242 T320 242 T406 242 T493 242 T580 242" fill="none" stroke="#dc2626" stroke-width="3.5"/>
+  <!-- Amplitude marker -->
+  <line x1="103" y1="204" x2="103" y2="242" stroke="#0f172a" stroke-width="2" stroke-dasharray="4 3"/>
+  <text x="115" y="226" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#0f172a">Amplitude</text>
+  <text x="320" y="300" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12.5" fill="#334155">Larger vibrations carry more energy and sound louder</text>
+</svg>

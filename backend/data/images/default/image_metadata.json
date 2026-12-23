@@ -1,0 +1,44 @@
+[
+  {
+    "id": "img_001",
+    "filename": "bell_vibration.svg",
+    "title": "Bell Vibration and Sound Production",
+    "keywords": ["bell", "vibration", "sound production", "oscillation", "striking"],
+    "description": "Diagram explaining how a vibrating bell produces sound waves in the surrounding air when struck."
+  },
+  {
+    "id": "img_002",
+    "filename": "sound_wave_propagation.svg",
+    "title": "Sound Wave Propagation (Compressions & Rarefactions)",
+    "keywords": ["compression", "rarefaction", "longitudinal wave", "medium", "propagation", "air particles"],
+    "description": "Diagram showing how sound travels as a longitudinal wave through a medium with alternating high-pressure compressions and low-pressure rarefactions."
+  },
+  {
+    "id": "img_003",
+    "filename": "human_ear.svg",
+    "title": "Structure of the Human Ear",
+    "keywords": ["human ear", "eardrum", "tympanic membrane", "cochlea", "auditory nerve", "hearing"],
+    "description": "Diagram illustrating how the outer ear, ear canal, eardrum, middle ear bones, and cochlea detect sound vibrations and send signals to the brain."
+  },
+  {
+    "id": "img_004",
+    "filename": "pitch_and_frequency.svg",
+    "title": "Frequency and Pitch of Sound",
+    "keywords": ["frequency", "pitch", "hertz", "wavelength", "high pitch", "low pitch"],
+    "description": "Comparison diagram showing high-frequency waves producing high-pitched sounds and low-frequency waves producing low-pitched sounds."
+  },
+  {
+    "id": "img_005",
+    "filename": "amplitude_loudness.svg",
+    "title": "Amplitude and Loudness of Sound",
+    "keywords": ["amplitude", "loudness", "decibel", "loud sound", "soft sound", "energy"],
+    "description": "Diagram comparing large-amplitude waves (loud sound) with small-amplitude waves (soft sound)."
+  },
+  {
+    "id": "img_006",
+    "filename": "echo_reflection.svg",
+    "title": "Reflection of Sound and Echo",
+    "keywords": ["echo", "reflection", "obstacle", "reverberation", "distance", "bouncing"],
+    "description": "Diagram showing sound waves reflecting off a hard surface such as a cliff or wall to produce an echo."
+  }
+]

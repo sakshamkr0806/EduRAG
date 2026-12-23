@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" width="640" height="320">
+  <rect width="640" height="320" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="320" y="34" text-anchor="middle" font-family="system-ui, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Reflection of Sound &amp; Echo Formation</text>
+  <!-- Person / Sound source -->
+  <circle cx="110" cy="145" r="22" fill="#3b82f6"/>
+  <rect x="92" y="170" width="36" height="65" rx="10" fill="#2563eb"/>
+  <text x="110" y="258" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#1e3a8a">Listener / Source</text>
+  <!-- Reflecting wall / cliff -->
+  <rect x="515" y="75" width="38" height="190" rx="4" fill="#64748b" stroke="#334155" stroke-width="2"/>
+  <text x="534" y="286" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#334155">Hard Surface</text>
+  <!-- Incident wave -->
+  <line x1="150" y1="138" x2="505" y2="138" stroke="#0284c7" stroke-width="3"/>
+  <polygon points="505,132 515,138 505,144" fill="#0284c7"/>
+  <text x="330" y="124" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#0369a1">Original Sound Wave</text>
+  <!-- Reflected wave (Echo) -->
+  <line x1="515" y1="192" x2="160" y2="192" stroke="#ea580c" stroke-width="3" stroke-dasharray="8 5"/>
+  <polygon points="160,186 150,192 160,198" fill="#ea580c"/>
+  <text x="330" y="216" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#c2410c">Reflected Sound (Echo)</text>
+  <text x="320" y="294" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#475569">Minimum distance (~17.2 m in air) needed to hear a distinct echo</text>
+</svg>
